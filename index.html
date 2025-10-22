@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nakuru County Waste-to-Energy Financial Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .kpi-card {
+            border-left-width: 4px;
+        }
+        .kpi-card-blue { border-color: #3b82f6; }
+        .kpi-card-green { border-color: #22c55e; }
+        .kpi-card-yellow { border-color: #f59e0b; }
+        .kpi-card-red { border-color: #ef4444; }
+        .pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+        .pill-green { background-color: #dcfce7; color: #166534; }
+        .pill-orange { background-color: #ffedd5; color: #9a3412; }
+        .pill-blue { background-color: #dbeafe; color: #1e40af; }
+        
+        /* Tab styling */
+        .tab-button {
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+        }
+        .tab-button.active {
+            background-color: #1d4ed8;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .scenario-button {
+             transition: background-color 0.3s, color 0.3s;
+        }
+        .scenario-button.active {
+            background-color: #1d4ed8;
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="min-h-screen p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Header -->
+            <header class="mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Nakuru Waste-to-Energy Project</h1>
+                        <p class="text-gray-500 mt-1">Comprehensive Financial & Commercial Dashboard</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Project Tabs -->
+            <div class="mb-8 flex justify-center">
+                 <div class="bg-gray-200 rounded-full p-1 flex space-x-1">
+                    <button id="mswTab" class="tab-button active text-sm sm:text-base font-semibold py-2 px-4 sm:px-8 rounded-full">1050 TPD MSW Facility</button>
+                    <button id="tiresTab" class="tab-button text-sm sm:text-base font-semibold py-2 px-4 sm:px-8 rounded-full">150 TPD Tire Pyrolysis</button>
+                </div>
+            </div>
+
+            <!-- MSW Facility Content -->
+            <div id="mswContent">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card p-5 kpi-card kpi-card-blue">
+                        <h3 class="text-sm font-medium text-gray-500">Updated CAPEX (2025)</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">USD 500M</p>
+                        <p class="text-xs text-gray-500 mt-1">Up from USD 356M</p>
+                    </div>
+                    <div class="card p-5 kpi-card kpi-card-green">
+                        <h3 class="text-sm font-medium text-gray-500">Annual OPEX Estimate</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">USD 40-60M</p>
+                        <p class="text-xs text-gray-500 mt-1">Labor, Maintenance, Consumables</p>
+                    </div>
+                    <div class="card p-5 kpi-card kpi-card-yellow">
+                        <h3 class="text-sm font-medium text-gray-500">Equity IRR (Best Case)</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">16-18%</p>
+                        <p class="text-xs text-gray-500 mt-1">Conservative: 12-14%</p>
+                    </div>
+                     <div class="card p-5 kpi-card kpi-card-red">
+                        <h3 class="text-sm font-medium text-gray-500">Payback Period</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">10-12 Years</p>
+                        <p class="text-xs text-gray-500 mt-1">Based on financial modeling</p>
+                    </div>
+                </div>
+
+                <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left Column -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Revenue Model -->
+                        <div class="card p-6">
+                             <h2 class="text-xl font-bold mb-4">Revenue Model (Dual Scenario)</h2>
+                             <div class="flex justify-center mb-6">
+                                <div class="bg-gray-100 rounded-full p-1 flex">
+                                    <button id="conservativeBtn" class="scenario-button active text-sm font-semibold py-2 px-6 rounded-full">Conservative</button>
+                                    <button id="bestCaseBtn" class="scenario-button text-sm font-semibold py-2 px-6 rounded-full">Best Case</button>
+                                </div>
+                            </div>
+                            <div id="revenueContent"></div>
+                        </div>
+
+                         <!-- Project Cost & Phasing -->
+                        <div class="card p-6">
+                            <h2 class="text-xl font-bold mb-4">Total Project Cost & Phasing</h2>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between items-baseline mb-1">
+                                        <h4 class="font-semibold">Phase 1: Feasibility & Prep</h4>
+                                        <span class="text-lg font-bold text-blue-600">USD 125M</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mb-2">Year 0-1: ESIA, permitting, financial close, civil works.</p>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-blue-600 h-2.5 rounded-full" style="width: 25%"></div></div>
+                                </div>
+                                 <div>
+                                    <div class="flex justify-between items-baseline mb-1">
+                                        <h4 class="font-semibold">Phase 2: Core Technology</h4>
+                                        <span class="text-lg font-bold text-blue-600">USD 150M</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mb-2">Year 1-2: Procurement & installation of MRF, pyrolysis/gasification.</p>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-blue-600 h-2.5 rounded-full" style="width: 30%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-baseline mb-1">
+                                        <h4 class="font-semibold">Phase 3: Power & Commissioning</h4>
+                                        <span class="text-lg font-bold text-blue-600">USD 225M</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mb-2">Year 2-3: Power block, emission controls, grid integration.</p>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-blue-600 h-2.5 rounded-full" style="width: 45%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-8">
+                        <!-- Waste Composition -->
+                        <div class="card p-6">
+                            <h2 class="text-xl font-bold mb-4">MSW Feedstock Composition</h2>
+                            <p class="text-sm text-gray-500 mb-4">Based on 1050 TPD model, corrected for processing.</p>
+                            <div class="h-64 flex justify-center"><canvas id="wasteChart"></canvas></div>
+                        </div>
+                        
+                        <!-- Commercial Structure -->
+                        <div class="card p-6">
+                            <h2 class="text-xl font-bold mb-4">Commercial Structure</h2>
+                             <div class="space-y-4">
+                                <div>
+                                    <span class="pill pill-blue">DBOOT Model</span>
+                                    <p class="text-sm text-gray-600 mt-2">Design-Build-Own-Operate-Transfer</p>
+                                    <p class="text-lg font-semibold">25 Year Tenor <span class="font-normal text-sm text-gray-500">(+5 yr option)</span></p>
+                                </div>
+                                <hr>
+                                 <div>
+                                    <h3 class="font-semibold mb-2">Revenue Sharing Agreement</h3>
+                                    <div class="space-y-3 text-sm">
+                                        <div class="flex justify-between"><span>SPV / Investors</span> <span class="font-bold">75%</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" style="width: 75%"></div></div>
+                                        <div class="flex justify-between"><span>Nakuru County</span> <span class="font-bold">15%</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width: 15%"></div></div>
+                                        <div class="flex justify-between"><span>Community Dev. Fund</span> <span class="font-bold">5%</span></div>
+                                         <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-yellow-500 h-2 rounded-full" style="width: 5%"></div></div>
+                                        <div class="flex justify-between"><span>Strategic Dev. Fund</span> <span class="font-bold">5%</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width: 5%"></div></div>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-3">*Based on net revenues after debt service, OPEX, and reserves.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Tire Pyrolysis Content -->
+            <div id="tiresContent" class="hidden">
+                 <!-- Key Metrics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card p-5 kpi-card kpi-card-blue">
+                        <h3 class="text-sm font-medium text-gray-500">Total Project Budget</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">~$89.5M</p>
+                        <p class="text-xs text-gray-500 mt-1">Incl. EPCM & Variable Costs</p>
+                    </div>
+                    <div class="card p-5 kpi-card kpi-card-green">
+                        <h3 class="text-sm font-medium text-gray-500">Forecasted EBITDA</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">~$47.0M</p>
+                        <p class="text-xs text-gray-500 mt-1">At full operational capacity</p>
+                    </div>
+                    <div class="card p-5 kpi-card kpi-card-yellow">
+                        <h3 class="text-sm font-medium text-gray-500">Payback Period</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">~1.9 Years</p>
+                        <p class="text-xs text-gray-500 mt-1">Based on full P&L model</p>
+                    </div>
+                     <div class="card p-5 kpi-card kpi-card-red">
+                        <h3 class="text-sm font-medium text-gray-500">Feedstock</h3>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">150 TPD</p>
+                        <p class="text-xs text-gray-500 mt-1">Used Tires & Plastics</p>
+                    </div>
+                </div>
+
+                <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column -->
+                    <div class="space-y-8">
+                        <!-- Production Outputs -->
+                        <div class="card p-6">
+                            <h2 class="text-xl font-bold mb-4">Annual Production & Revenue Assumptions</h2>
+                            <p class="text-sm text-gray-500 mb-4">Model assumes 120 TPD tires, 30 TPD plastics.</p>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-gray-50 rounded-lg">
+                                    <h4 class="font-semibold">Liquids & Solids</h4>
+                                    <ul class="mt-2 text-sm space-y-2">
+                                        <li class="flex justify-between"><span>High Test Gasoline:</span> <span class="font-bold">~5.8M Gallons</span></li>
+                                        <li class="flex justify-between"><span>Diesel:</span> <span class="font-bold">~1.8M Gallons</span></li>
+                                        <li class="flex justify-between"><span>Carbon Black:</span> <span class="font-bold">28k LBS</span></li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-lg">
+                                    <h4 class="font-semibold">Energy & Revenue Drivers</h4>
+                                    <ul class="mt-2 text-sm space-y-2">
+                                        <li class="flex justify-between"><span>Gross Electricity Generation:</span> <span class="font-bold">~85,000 MWh</span></li>
+                                        <li class="flex justify-between"><span>Wholesale Electricity Price:</span> <span class="font-bold">$100 / MWh</span></li>
+                                        <li class="flex justify-between"><span>Carbon Black Price:</span> <span class="font-bold">$0.30 / LBS</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right Column -->
+                     <div class="space-y-8">
+                        <!-- Budget & Financing -->
+                        <div class="card p-6">
+                            <h2 class="text-xl font-bold mb-4">Project Budget & Financing</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 mb-2">Budget Breakdown</h3>
+                                    <div class="space-y-3 text-sm">
+                                        <div class="flex justify-between"><span>Turnkey Pyrolysis Plant</span> <span class="font-bold">$73.6M</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" style="width: 82%"></div></div>
+                                        <div class="flex justify-between"><span>EPCM (WSP)</span> <span class="font-bold">$14.7M</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width: 16%"></div></div>
+                                        <div class="flex justify-between"><span>Other Variable Costs</span> <span class="font-bold">$1.25M</span></div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-yellow-500 h-2 rounded-full" style="width: 2%"></div></div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 mb-2">Financing Model</h3>
+                                    <p class="text-sm text-gray-600">The project includes a detailed financing model for a <span class="font-bold">~$71.6M lease over 5 years</span> at a 3.5% annual interest rate, indicating a structured approach to funding the core equipment capital.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+            </div>
+
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Top Level Tabs
+    const mswTab = document.getElementById('mswTab');
+    const tiresTab = document.getElementById('tiresTab');
+    const mswContent = document.getElementById('mswContent');
+    const tiresContent = document.getElementById('tiresContent');
+
+    // MSW Scenario Buttons
+    const conservativeBtn = document.getElementById('conservativeBtn');
+    const bestCaseBtn = document.getElementById('bestCaseBtn');
+    const revenueContent = document.getElementById('revenueContent');
+
+    // Tab switching logic
+    mswTab.addEventListener('click', () => {
+        mswTab.classList.add('active');
+        tiresTab.classList.remove('active');
+        mswContent.classList.remove('hidden');
+        tiresContent.classList.add('hidden');
+    });
+
+    tiresTab.addEventListener('click', () => {
+        tiresTab.classList.add('active');
+        mswTab.classList.remove('active');
+        tiresContent.classList.remove('hidden');
+        mswContent.classList.add('hidden');
+    });
+
+    // --- MSW FACILITY SCRIPT ---
+    const conservativeData = {
+        title: 'Conservative Case',
+        annualRevenue: 'USD 166.5M',
+        ppa: 'USD 90/MWh',
+        tipping: 'USD 15/ton',
+        uptime: '80%',
+        revenueSources: [
+            { label: 'Power Sales', value: 160, color: '#3b82f6' },
+            { label: 'By-products', value: 3, color: '#f59e0b' },
+            { label: 'Tipping Fees', value: 2, color: '#22c55e' },
+            { label: 'Carbon Credits', value: 1.5, color: '#8b5cf6' },
+        ]
+    };
+
+    const bestCaseData = {
+        title: 'Best Case',
+        annualRevenue: 'USD 210M',
+        ppa: 'USD 120/MWh',
+        tipping: 'USD 20/ton',
+        uptime: '95-100%',
+        revenueSources: [
+            { label: 'Power Sales', value: 200, color: '#3b82f6' },
+            { label: 'By-products', value: 5, color: '#f59e0b' },
+            { label: 'Tipping Fees', value: 3, color: '#22c55e' },
+            { label: 'Carbon Credits', value: 2, color: '#8b5cf6' },
+        ]
+    };
+
+    function renderRevenueContent(data) {
+        const totalRevenue = data.revenueSources.reduce((sum, item) => sum + item.value, 0);
+
+        let sourcesHtml = data.revenueSources.map(source => `
+            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                <div class="flex items-center">
+                    <span class="h-2.5 w-2.5 rounded-full mr-3" style="background-color:${source.color}"></span>
+                    <span class="text-sm">${source.label}</span>
+                </div>
+                <span class="font-semibold text-sm">~USD ${source.value}M</span>
+            </div>
+        `).join('');
+
+        let barsHtml = data.revenueSources.map(source => `
+            <div style="width: ${(source.value / totalRevenue) * 100}%; background-color:${source.color}"></div>
+        `).join('');
+
+        revenueContent.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div>
+                    <div class="text-center mb-4">
+                         <p class="text-sm text-gray-500">Total Annual Revenue</p>
+                         <p class="text-4xl font-bold text-gray-900">${data.annualRevenue}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">PPA Tariff</p><p class="font-bold text-sm">${data.ppa}</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">Tipping Fee</p><p class="font-bold text-sm">${data.tipping}</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg col-span-2"><p class="text-xs text-gray-500">Uptime</p><p class="font-bold text-sm">${data.uptime}</p></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-center mb-3">Revenue Breakdown</h4>
+                    <div class="w-full flex h-4 rounded-full overflow-hidden mb-4 bg-gray-200">${barsHtml}</div>
+                    <div class="space-y-1">${sourcesHtml}</div>
+                </div>
+            </div>`;
+    }
+
+    conservativeBtn.addEventListener('click', () => {
+        conservativeBtn.classList.add('active');
+        bestCaseBtn.classList.remove('active');
+        renderRevenueContent(conservativeData);
+    });
+
+    bestCaseBtn.addEventListener('click', () => {
+        bestCaseBtn.classList.add('active');
+        conservativeBtn.classList.remove('active');
+        renderRevenueContent(bestCaseData);
+    });
+
+    renderRevenueContent(conservativeData);
+
+    // Waste Composition Chart
+    const ctx = document.getElementById('wasteChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Organic Yard Waste', 'Misc. Combustible', 'Soft Plastic', 'Other'],
+            datasets: [{
+                data: [73.0, 15.7, 11.2, 0.1], // Corrected values from CSV
+                backgroundColor: ['#22c55e', '#f59e0b', '#3b82f6', '#6b7280'],
+                borderColor: '#ffffff',
+                borderWidth: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        boxWidth: 12,
+                        padding: 20,
+                        font: {
+                           size: 12,
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
+
